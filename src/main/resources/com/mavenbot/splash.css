@@ -1,0 +1,23 @@
+/* Conteneur principal */
+.root-pane {
+    -fx-background-color: #F4F6FA;
+}
+
+/* Fond de la barre de progression */
+.progress-bar {
+    -fx-background-color: transparent;
+}
+
+/* Rail gris clair avec bords arrondis */
+.progress-bar .track {
+    -fx-background-color: #E2E8F0;
+    -fx-background-radius: 12px;
+    -fx-background-insets: 0;
+}
+
+/* Barre de remplissage avec dégradé bleu */
+.progress-bar .bar {
+    -fx-background-color: linear-gradient(to right, #2563EB, #60A5FA);
+    -fx-background-radius: 12px;
+    -fx-background-insets: 0;
+}

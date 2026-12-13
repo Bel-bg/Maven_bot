@@ -1,0 +1,28 @@
+#Maven Bot
+
+
+
+Just wanna create an bot that can check anythinks in your desktop and return spécifique information about desktop health, performance, and other metrics. The bot will be able to monitor CPU usage, memory usage, disk space, and network activity. He will called Maven Bot.
+
+
+List of features:
+
+- Instantly chat with bot with gemini api
+- Excute commande in terminal to check all system information after owner permission.
+
+
+
+For this project the first step is to create a simple bot that can respond to user queries like an simple AI chat bot. That will be a first step.
+
+
+
+
+
+## Détails du projet....
+
+
+Interface graphique....
+Nous construirons un interface lightweight pour le bot, ce serait une interface simple et minimaliste tout en étant élégant.
+
+
+- Couleures de fond : #F4F6FA

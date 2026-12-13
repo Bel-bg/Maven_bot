@@ -1,0 +1,81 @@
+/* Fenêtre globale */
+.main-window {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 1px;
+}
+
+/* Barre de titre blanche épurée */
+.title-bar {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent transparent #F1F5F9 transparent;
+    -fx-border-width: 1px;
+}
+
+/* Bouton icône sidebar à gauche */
+.sidebar-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: #475569;
+    -fx-font-size: 16px;
+    -fx-padding: 4px 8px;
+    -fx-background-radius: 6px;
+    -fx-cursor: hand;
+}
+.sidebar-btn:hover {
+    -fx-background-color: #F1F5F9;
+    -fx-text-fill: #0F172A;
+}
+
+/* Titre "Maven Bot" */
+.app-title {
+    -fx-font-family: "System";
+    -fx-font-weight: bold;
+    -fx-font-size: 15px;
+    -fx-text-fill: #0F172A;
+}
+
+/* Conteneur pilule (Chat / Termux) */
+.pill-container {
+    -fx-background-color: #EEF2F6;
+    -fx-background-radius: 20px;
+}
+
+/* Onglets inactifs dans la pilule */
+.pill-tab {
+    -fx-background-color: transparent;
+    -fx-text-fill: #64748B;
+    -fx-font-weight: bold;
+    -fx-font-size: 12.5px;
+    -fx-padding: 5px 18px;
+    -fx-background-radius: 17px;
+    -fx-cursor: hand;
+}
+.pill-tab:hover {
+    -fx-text-fill: #334155;
+}
+
+/* Onglet actif (Blanc avec ombre légère et texte bleu) */
+.pill-tab:selected {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #1E3A8A;
+    -fx-effect: dropshadow(three-pass-box, rgba(15, 23, 42, 0.08), 4, 0, 0, 1);
+}
+
+/* Boutons fenêtre à droite */
+.window-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: #475569;
+    -fx-font-size: 12px;
+    -fx-pref-width: 36px;
+    -fx-pref-height: 36px;
+    -fx-background-radius: 6px;
+    -fx-cursor: hand;
+}
+.window-btn:hover {
+    -fx-background-color: #F1F5F9;
+    -fx-text-fill: #0F172A;
+}
+.close-btn:hover {
+    -fx-background-color: #EF4444;
+    -fx-text-fill: #FFFFFF;
+}

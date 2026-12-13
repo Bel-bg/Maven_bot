@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+
+
+<VBox alignment="TOP_CENTER" prefHeight="600.0" prefWidth="950.0" styleClass="main-window" stylesheets="@primary.css" xmlns="http://javafx.com" xmlns:fx="http://javafx.com" fx:controller="com.mavenbot.PrimaryController">
+   <children>
+      <!-- Barre de titre personnalisée -->
+      <HBox fx:id="titleBar" alignment="CENTER_LEFT" prefHeight="52.0" styleClass="title-bar">
+         <children>
+            <!-- Gauche : Icône Sidebar + Titre -->
+            <HBox alignment="CENTER_LEFT" spacing="10.0">
+               <children>
+                  <Button fx:id="btnSidebar" mnemonicParsing="false" styleClass="sidebar-btn">
+   <graphic>
+      <FontIcon iconLiteral="fth-sidebar" iconSize="16" />
+   </graphic>
+</Button>
+
+                  <Label styleClass="app-title" text="Maven Bot" />
+               </children>
+               <HBox.margin>
+                  <Insets left="18.0" />
+               </HBox.margin>
+            </HBox>
+
+            <Region HBox.hgrow="ALWAYS" />
+
+            <!-- Centre : Pilule Chat / Termux -->
+            <HBox alignment="CENTER" spacing="2.0" styleClass="pill-container">
+               <children>
+                  <ToggleButton fx:id="tabChat" mnemonicParsing="false" selected="true" styleClass="pill-tab" text="Chat">
+                     <toggleGroup>
+                        <ToggleGroup fx:id="modeGroup" />
+                     </toggleGroup>
+                  </ToggleButton>
+                  <ToggleButton fx:id="tabTermux" mnemonicParsing="false" styleClass="pill-tab" text="Termux" toggleGroup="$modeGroup" />
+               </children>
+               <padding>
+                  <Insets bottom="3.0" left="3.0" right="3.0" top="3.0" />
+               </padding>
+            </HBox>
+
+            <Region HBox.hgrow="ALWAYS" />
+
+            <!-- Droite : Boutons fenêtre -->
+            <HBox alignment="CENTER_RIGHT">
+               <children>
+                 <Button fx:id="btnMinimize" mnemonicParsing="false" styleClass="window-btn">
+   <graphic>
+      <FontIcon iconLiteral="fth-minus" iconSize="14" />
+   </graphic>
+</Button>
+
+<Button fx:id="btnMaximize" mnemonicParsing="false" styleClass="window-btn">
+   <graphic>
+      <FontIcon iconLiteral="fth-square" iconSize="13" />
+   </graphic>
+</Button>
+
+<Button fx:id="btnClose" mnemonicParsing="false" styleClass="window-btn, close-btn">
+   <graphic>
+      <FontIcon iconLiteral="fth-x" iconSize="15" />
+   </graphic>
+</Button>
+               </children>
+               <HBox.margin>
+                  <Insets right="8.0" />
+               </HBox.margin>
+            </HBox>
+         </children>
+      </HBox>
+
+      <!-- Zone dynamique centrale -->
+      <StackPane fx:id="contentArea" VBox.vgrow="ALWAYS" />
+   </children>
+</VBox>
