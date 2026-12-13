@@ -1,5 +1,5 @@
 com/mavenbot/SplashController.class
+com/mavenbot/PrimaryController.class
 module-info.class
 com/mavenbot/SecondaryController.class
-com/mavenbot/PrimaryController.class
 com/mavenbot/App.class

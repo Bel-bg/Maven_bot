@@ -1,0 +1,71 @@
+/* Fond blanc global */
+.chat-root {
+    -fx-background-color: #FFFFFF;
+}
+
+/* Carré bleu très clair autour du robot */
+/* .bot-badge {
+    -fx-background-color: #EEF2FF;
+    -fx-background-radius: 18px;
+} */
+
+/* Titre principal */
+.welcome-title {
+    -fx-font-family: "System";
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1E293B;
+}
+
+/* Sous-titre */
+.welcome-subtitle {
+    -fx-font-family: "System";
+    -fx-font-size: 13.5px;
+    -fx-text-fill: #64748B;
+}
+
+/* Grande boîte de saisie arrondie */
+.input-container {
+    -fx-background-color: #F8FAFC;
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 1px;
+    -fx-background-radius: 18px;
+    -fx-border-radius: 18px;
+    -fx-padding: 12px 14px 12px 14px;
+}
+
+/* Effet focus quand on clique pour écrire */
+.input-container:focused-within {
+    -fx-border-color: #93C5FD;
+    -fx-background-color: #FFFFFF;
+}
+
+/* Rendre le TextArea totalement transparent pour qu'il se fonde dans le conteneur */
+.chat-textarea {
+    -fx-background-color: transparent;
+    -fx-font-size: 14px;
+    -fx-text-fill: #1E293B;
+    -fx-prompt-text-fill: #94A3B8;
+}
+.chat-textarea .viewport,
+.chat-textarea .content {
+    -fx-background-color: transparent;
+}
+.chat-textarea:focused {
+    -fx-background-color: transparent;
+}
+
+/* Bouton d'envoi bleu à droite */
+.send-btn {
+    -fx-background-color: #3B82F6;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 10px;
+    -fx-pref-width: 34px;
+    -fx-pref-height: 34px;
+    -fx-cursor: hand;
+}
+.send-btn:hover {
+    -fx-background-color: #2563EB;
+}
