@@ -1,11 +1,14 @@
 package com.mavenbot;
 
 import com.google.genai.Client;
+import com.google.genai.ResponseStream;
+import com.google.genai.types.GenerateContentConfig;
 import com.google.genai.types.GenerateContentResponse;
-import javafx.animation.PauseTransition;
+import com.google.genai.types.Part;
+import com.google.genai.types.ThinkingConfig;
+import io.github.cdimascio.dotenv.Dotenv;
 import javafx.application.Platform;
 import javafx.concurrent.Task;
-import javafx.concurrent.Worker;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -13,22 +16,24 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
-import javafx.scene.web.WebView;
-import javafx.util.Duration;
-import org.commonmark.Extension;
-import org.commonmark.ext.gfm.strikethrough.StrikethroughExtension;
-import org.commonmark.ext.gfm.tables.TablesExtension;
-import org.commonmark.ext.task.list.items.TaskListItemsExtension;
-import org.commonmark.node.Node;
-import org.commonmark.parser.Parser;
-import org.commonmark.renderer.html.HtmlRenderer;
-import io.github.cdimascio.dotenv.Dotenv;
+
 import java.util.List;
 
 public class StartChatController {
+
+    private static final String MODEL = "gemini-3.5-flash-lite";
+
+    // Sans niveau de réflexion explicite, flash-lite reste en "minimal" et ne renvoie presque rien.
+    private static final GenerateContentConfig CONFIG = GenerateContentConfig.builder()
+            .thinkingConfig(ThinkingConfig.builder()
+                    .includeThoughts(true)
+                    .thinkingLevel("medium")
+                    .build())
+            .build();
 
     @FXML private VBox welcomeBox;
     @FXML private ScrollPane chatScroll;
@@ -36,27 +41,29 @@ public class StartChatController {
     @FXML private TextArea messageInput;
     @FXML private Button btnSend;
 
-private final Dotenv dotenv = Dotenv.configure()
-        .ignoreIfMissing()
-        .load();
+    private final Dotenv dotenv = Dotenv.configure()
+            .ignoreIfMissing()
+            .load();
 
-private final Client client = Client.builder()
-        .apiKey(dotenv.get("GEMINI_API_KEY"))
-        .build();
-
-    private final List<Extension> extensions = List.of(
-            TablesExtension.create(),
-            StrikethroughExtension.create(),
-            TaskListItemsExtension.create()
-    );
-    private final Parser mdParser = Parser.builder().extensions(extensions).build();
-    private final HtmlRenderer htmlRenderer = HtmlRenderer.builder().extensions(extensions).build();
+    private final Client client = Client.builder()
+            .apiKey(dotenv.get("GEMINI_API_KEY"))
+            .build();
 
     private boolean isFirstMessage = true;
+    // Faux dès que l'utilisateur remonte : on ne le ramène pas de force en bas.
+    private boolean suivreLeBas = true;
 
     @FXML
     public void initialize() {
         btnSend.setOnAction(e -> envoyerMessage());
+
+        chatScroll.addEventFilter(ScrollEvent.SCROLL, e -> {
+            if (e.getDeltaY() > 0) suivreLeBas = false;
+            else if (chatScroll.getVvalue() >= 0.95) suivreLeBas = true;
+        });
+        // Pour ceux qui utilisent quand même la barre de défilement.
+        chatScroll.addEventFilter(MouseEvent.MOUSE_RELEASED,
+                e -> suivreLeBas = chatScroll.getVvalue() >= 0.99);
 
         messageInput.setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.ENTER && !event.isShiftDown()) {
@@ -67,46 +74,53 @@ private final Client client = Client.builder()
     }
 
     private void envoyerMessage() {
-        String prompt = messageInput.getText();
-        if (prompt == null || prompt.isBlank()) return;
+        // Le bouton désactivé signifie qu'une réponse est en cours (Entrée contournait ce blocage).
+        if (btnSend.isDisabled()) return;
+
+        String saisie = messageInput.getText();
+        if (saisie == null || saisie.isBlank()) return;
+        String prompt = saisie.strip();
 
         if (isFirstMessage) {
-            welcomeBox.setVisible(false);
-            welcomeBox.setManaged(false);
-            chatScroll.setVisible(true);
-            chatScroll.setManaged(true);
-            isFirstMessage = false;
+            afficherZoneDeChat();
         }
 
         messageInput.clear();
         btnSend.setDisable(true);
+        suivreLeBas = true;
+        ajouterBulleUtilisateur(prompt);
 
-        ajouterBulleUtilisateur(prompt.trim());
+        BulleBot bulle = ajouterBulleBot();
 
-        WebView botWebView = ajouterBulleBot();
-        afficherHtmlDansBulle(botWebView, "*Maven réfléchit...*");
-
-        Task<String> geminiTask = new Task<>() {
+        Task<Void> geminiTask = new Task<>() {
             @Override
-            protected String call() {
-                GenerateContentResponse response = client.models.generateContent(
-                        "gemini-3.5-flash-lite",
-                        prompt,
-                        null
-                );
-                return response.text();
+            protected Void call() {
+                try (ResponseStream<GenerateContentResponse> flux =
+                             client.models.generateContentStream(MODEL, prompt, CONFIG)) {
+                    for (GenerateContentResponse fragment : flux) {
+                        List<Part> parts = fragment.parts();
+                        if (parts == null) continue;
+                        for (Part part : parts) {
+                            String texte = part.text().orElse("");
+                            boolean estUnePensee = part.thought().orElse(false);
+                            if (!texte.isEmpty()) {
+                                Platform.runLater(() -> bulle.ajouter(texte, estUnePensee));
+                            }
+                        }
+                    }
+                }
+                return null;
             }
         };
 
         geminiTask.setOnSucceeded(e -> {
-            afficherHtmlDansBulle(botWebView, geminiTask.getValue());
+            bulle.terminer(null);
             btnSend.setDisable(false);
         });
 
         geminiTask.setOnFailed(e -> {
             Throwable err = geminiTask.getException();
-            String msg = (err != null) ? err.getMessage() : "Erreur inconnue";
-            afficherHtmlDansBulle(botWebView, "**Erreur :** " + msg);
+            bulle.terminer(err != null ? err.getMessage() : "Erreur inconnue");
             btnSend.setDisable(false);
         });
 
@@ -115,149 +129,61 @@ private final Client client = Client.builder()
         thread.start();
     }
 
+    private void afficherZoneDeChat() {
+        welcomeBox.setVisible(false);
+        welcomeBox.setManaged(false);
+        chatScroll.setVisible(true);
+        chatScroll.setManaged(true);
+        isFirstMessage = false;
+    }
+
     private void ajouterBulleUtilisateur(String texte) {
         Label bulle = new Label(texte);
         bulle.setWrapText(true);
         bulle.setMaxWidth(460.0);
         bulle.getStyleClass().add("user-bubble");
 
-        HBox ligne = new HBox(bulle);
-        ligne.setAlignment(Pos.CENTER_RIGHT);
-
-        messagesContainer.getChildren().add(ligne);
-        scrollToBottom();
+        ajouterLigne(bulle, Pos.CENTER_RIGHT);
     }
 
-    private WebView ajouterBulleBot() {
-        WebView webView = new WebView();
-        webView.setPageFill(Color.TRANSPARENT);
-        webView.setPrefWidth(540.0);
-        webView.setMaxWidth(540.0);
-        webView.setPrefHeight(45.0);
-        webView.setContextMenuEnabled(false);
+    private BulleBot ajouterBulleBot() {
+        BulleBot bulle = new BulleBot(this::scrollToBottom);
 
-        webView.getEngine().getLoadWorker().stateProperty().addListener((obs, oldState, newState) -> {
-            if (newState == Worker.State.SUCCEEDED) {
-                PauseTransition pause = new PauseTransition(Duration.millis(60));
-                pause.setOnFinished(event -> {
-                    Object heightObj = webView.getEngine().executeScript(
-                            "document.getElementById('content-wrapper').offsetHeight"
-                    );
-                    if (heightObj instanceof Number) {
-                        double height = ((Number) heightObj).doubleValue();
-                        webView.setPrefHeight(height + 16);
-                        webView.setMinHeight(height + 16);
-                        scrollToBottom();
-                    }
-                });
-                pause.play();
-            }
+        // La WebView avale la molette : on la redirige vers la conversation.
+        bulle.vue().addEventFilter(ScrollEvent.SCROLL, e -> {
+            defiler(e.getDeltaY());
+            e.consume();
         });
 
-        VBox bulleConteneur = new VBox(webView);
-        bulleConteneur.getStyleClass().add("bot-bubble");
-        bulleConteneur.setMaxWidth(560.0);
+        VBox conteneur = new VBox(bulle.vue());
+        conteneur.getStyleClass().add("bot-bubble");
+        conteneur.setMaxWidth(580.0);
 
-        HBox ligne = new HBox(bulleConteneur);
-        ligne.setAlignment(Pos.CENTER_LEFT);
-
-        messagesContainer.getChildren().add(ligne);
-        scrollToBottom();
-        return webView;
+        ajouterLigne(conteneur, Pos.CENTER_LEFT);
+        return bulle;
     }
 
-    private void afficherHtmlDansBulle(WebView webView, String markdown) {
-        Node document = mdParser.parse(markdown != null ? markdown : "");
-        String bodyHtml = htmlRenderer.render(document);
+    private void defiler(double deltaY) {
+        double cache = chatScroll.getContent().getBoundsInLocal().getHeight()
+                - chatScroll.getViewportBounds().getHeight();
+        if (cache > 0) {
+            double v = chatScroll.getVvalue() - deltaY / cache;
+            chatScroll.setVvalue(Math.max(0, Math.min(1, v)));
+        }
+    }
 
-        String fullHtml = """
-            <!DOCTYPE html>
-            <html lang="fr">
-            <head>
-            <meta charset="UTF-8">
-            <style>
-                body {
-                    font-family: 'Segoe UI', 'Segoe UI Emoji', 'Apple Color Emoji', sans-serif;
-                    font-size: 14px;
-                    color: #1E293B;
-                    margin: 0;
-                    padding: 2px;
-                    line-height: 1.5;
-                    background-color: transparent;
-                    overflow: hidden;
-                    word-wrap: break-word;
-                }
-                p { margin: 0 0 8px 0; }
-                p:last-child { margin-bottom: 0; }
-                h1, h2, h3 { color: #0F172A; margin: 12px 0 6px 0; }
-                h1 { font-size: 18px; }
-                h2 { font-size: 16px; }
-                h3 { font-size: 15px; }
-                ul, ol { margin: 4px 0 8px 0; padding-left: 20px; }
-                li { margin-bottom: 4px; }
-                code {
-                    background-color: #F1F5F9;
-                    color: #0F172A;
-                    border: 1px solid #E2E8F0;
-                    padding: 1px 5px;
-                    border-radius: 4px;
-                    font-family: 'Consolas', monospace;
-                    font-size: 13px;
-                }
-                pre {
-                    background-color: #F8FAFC;
-                    color: #1E293B;
-                    border: 1px solid #E2E8F0;
-                    padding: 10px 12px;
-                    border-radius: 8px;
-                    overflow-x: auto;
-                    margin: 8px 0;
-                }
-                pre code {
-                    background-color: transparent;
-                    border: none;
-                    color: inherit;
-                    padding: 0;
-                }
-                table {
-                    border-collapse: collapse;
-                    width: 100%;
-                    margin: 8px 0;
-                    font-size: 13px;
-                }
-                th, td {
-                    border: 1px solid #CBD5E1;
-                    padding: 6px 10px;
-                    text-align: left;
-                }
-                th {
-                    background-color: #F1F5F9;
-                    font-weight: 600;
-                }
-                blockquote {
-                    border-left: 3px solid #3B82F6;
-                    margin: 6px 0;
-                    padding-left: 10px;
-                    color: #475569;
-                }
-                hr {
-                    border: none;
-                    border-top: 1px solid #E2E8F0;
-                    margin: 10px 0;
-                }
-            </style>
-            </head>
-            <body>
-                <div id="content-wrapper">""" + bodyHtml + """
-                </div>
-            </body>
-            </html>
-            """;
-
-        webView.getEngine().loadContent(fullHtml, "text/html");
+    private void ajouterLigne(javafx.scene.Node contenu, Pos alignement) {
+        HBox ligne = new HBox(contenu);
+        ligne.setAlignment(alignement);
+        messagesContainer.getChildren().add(ligne);
+        scrollToBottom();
     }
 
     private void scrollToBottom() {
-        Platform.runLater(() -> chatScroll.setVvalue(1.0));
+        Platform.runLater(() -> {
+            if (!suivreLeBas) return;
+            chatScroll.layout();
+            chatScroll.setVvalue(1.0);
+        });
     }
 }

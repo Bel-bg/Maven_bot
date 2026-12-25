@@ -4,8 +4,9 @@ module com.mavenbot {
     requires javafx.web;
     requires org.kordamp.ikonli.javafx;
     requires io.github.cdimascio.dotenv.java;
-    requires google.genai;
+    requires com.google.genai;
     requires org.commonmark;
+    requires org.kordamp.ikonli.feather;
     requires org.commonmark.ext.gfm.tables;
     requires org.commonmark.ext.gfm.strikethrough;
     requires org.commonmark.ext.task.list.items;

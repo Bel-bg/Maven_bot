@@ -1,5 +1,9 @@
 com/mavenbot/SplashController.class
 com/mavenbot/PrimaryController.class
+com/mavenbot/StartChatController$1.class
 module-info.class
 com/mavenbot/SecondaryController.class
 com/mavenbot/App.class
+com/mavenbot/BulleBot.class
+com/mavenbot/StartChatController.class
+com/mavenbot/Launcher.class
