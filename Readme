@@ -1,28 +1,50 @@
-#Maven Bot
+# Maven Bot
 
+Un assistant de bureau en JavaFX, branché sur l'API Gemini. À terme, il devra aussi surveiller l'état de ta machine (CPU, mémoire, disque, réseau).
 
+![Écran de démarrage](screenshots/splash.png)
 
-Just wanna create an bot that can check anythinks in your desktop and return spécifique information about desktop health, performance, and other metrics. The bot will be able to monitor CPU usage, memory usage, disk space, and network activity. He will called Maven Bot.
+## Aperçu
 
+![Début d'une conversation](screenshots/start.png)
 
-List of features:
+![Rendu de formules mathématiques](screenshots/maths.png)
 
-- Instantly chat with bot with gemini api
-- Excute commande in terminal to check all system information after owner permission.
+![Suite du rendu : tableau et code](screenshots/maths_suite.png)
 
+## Ce qui marche aujourd'hui
 
+- Discussion avec Gemini, réponse affichée au fur et à mesure
+- Résumés de la réflexion du modèle, repliables
+- Rendu Markdown : tableaux, listes de tâches, blocs de code
+- Formules mathématiques (KaTeX) et emojis (Twemoji)
 
-For this project the first step is to create a simple bot that can respond to user queries like an simple AI chat bot. That will be a first step.
+## Ce qui est prévu
 
+- Lecture des informations système : CPU, mémoire, disque, réseau
+- Exécution de commandes dans le terminal, uniquement après accord explicite de l'utilisateur
+- Mémoire de la conversation (pour l'instant, chaque message est traité seul)
 
+## Lancer le projet
 
+Prérequis : JDK 21, Maven, une connexion internet et une [clé API Gemini](https://aistudio.google.com/apikey).
 
+1. Crée un fichier `.env` à la racine du projet :
 
-## Détails du projet....
+   ```
+   GEMINI_API_KEY=ta_cle_ici
+   ```
 
+2. Lance l'application :
 
-Interface graphique....
-Nous construirons un interface lightweight pour le bot, ce serait une interface simple et minimaliste tout en étant élégant.
+   ```bash
+   mvn clean javafx:run
+   ```
 
+## Technologies
 
-- Couleures de fond : #F4F6FA
+Java 21, JavaFX 21, SDK Google Gen AI, commonmark-java, Ikonli, dotenv-java, KaTeX, Twemoji.
+
+## Interface
+
+Objectif : une interface légère, simple et élégante. Couleur de fond de l'écran de démarrage : `#F4F6FA`.
