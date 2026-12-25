@@ -3,18 +3,12 @@
     -fx-background-color: #FFFFFF;
 }
 
-/* Carré bleu très clair autour du robot */
-/* .bot-badge {
-    -fx-background-color: #EEF2FF;
-    -fx-background-radius: 18px;
-} */
-
 /* Titre principal */
 .welcome-title {
     -fx-font-family: "System";
     -fx-font-size: 24px;
     -fx-font-weight: bold;
-    -fx-text-fill: #1E293B;
+    -fx-text-fill: #1E293B; 
 }
 
 /* Sous-titre */
@@ -68,4 +62,69 @@
 }
 .send-btn:hover {
     -fx-background-color: #2563EB;
+}
+
+/* Zone de défilement transparente */
+.chat-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+.chat-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+/* Bulle de l'utilisateur (alignée à droite, bleue) */
+.user-bubble {
+    -fx-background-color: #3B82F6;
+    -fx-text-fill: #FFFFFF;
+    -fx-background-radius: 16px 16px 4px 16px;
+    -fx-padding: 10px 14px;
+    -fx-font-size: 14px;
+}
+
+/* Bulle de Gemini / Maven Bot (alignée à gauche, gris clair) */
+.bot-bubble {
+    -fx-text-fill: #1E293B;
+}
+
+
+/* Texte normal dans la bulle du bot */
+.bot-text {
+    -fx-fill: #1E293B;
+    -fx-font-size: 14px;
+}
+
+/* Texte en gras (**...**) */
+.bot-bold {
+    -fx-fill: #0F172A;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+/* Texte en italique (*...*) */
+.bot-italic {
+    -fx-fill: #1E293B;
+    -fx-font-size: 14px;
+    -fx-font-style: italic;
+}
+
+/* Code en ligne (`...`) */
+.bot-inline-code {
+    -fx-fill: #D946EF;
+    -fx-font-family: "Consolas", "Monospace";
+    -fx-font-size: 13px;
+}
+
+/* Bloc de code (```...```) */
+.bot-code-block {
+    -fx-background-color: #0F172A;
+    -fx-background-radius: 8px;
+    -fx-padding: 10px;
+    -fx-margin: 6px 0;
+}
+
+.bot-code-text {
+    -fx-fill: #E2E8F0;
+    -fx-font-family: "Consolas", "Monospace";
+    -fx-font-size: 13px;
 }
